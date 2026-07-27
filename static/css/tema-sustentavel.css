@@ -1,0 +1,823 @@
+/*
+ * Tema "Sustentável" — PESCP
+ * Fonte da verdade visual: protótipo de UI/UX (dudyfarias/sustentabilidade).
+ *
+ * Carrega DEPOIS de sp-design-system.css e style.css e sobrepõe cores,
+ * tipografia e geometria de TODOS os componentes vivos. A estrutura,
+ * os ganchos de JS (main.js) e o bloco de alto contraste (WCAG AAA,
+ * com !important) permanecem intactos nos arquivos anteriores.
+ *
+ * Paleta do protótipo: verde #087A3E / #0B9247 (PANTONE 347 C do Manual
+ * GESP), rodapé #062A20, tinta #151719. Fonte: Arial/Helvetica.
+ */
+
+/* ============================================================
+   1. Tokens
+   ============================================================ */
+:root {
+    --verde: #087A3E;
+    --verde-vivo: var(--sp-verde);      /* #0B9247 — PANTONE 347 C */
+    --verde-escuro: #055E30;
+    --verde-suave: #F3F9F5;
+    --verde-linha: #DCEDE2;
+    --rodape-verde: #062A20;
+    --tinta: #151719;
+    --texto-suave: #4C5156;
+    --texto-mudo: #697077; /* ≥4.84:1 sobre #FAFBFA — WCAG AA (o #72787E do protótipo dava 4.30:1) */
+    --linha: #E7E9EB;
+    --superficie: #FFFFFF;
+    --superficie-2: #FAFBFA;
+
+    /* Tipografia do protótipo — fonte de sistema, sem CDN */
+    --sp-fonte-principal: Arial, Helvetica, sans-serif;
+    --sp-fonte-titulos: Arial, Helvetica, sans-serif;
+
+    /* Aliases legados consumidos por style.css/sp-design-system.css */
+    --primary: var(--verde);
+    --primary-dark: var(--verde-escuro);
+    --primary-light: var(--verde-suave);
+    --accent: var(--verde);
+
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 4px 18px rgba(20, 48, 34, 0.045);
+    --shadow-md: 0 12px 30px rgba(20, 48, 34, 0.09);
+}
+
+/* ============================================================
+   2. Base
+   ============================================================ */
+body {
+    background: var(--superficie-2);
+    color: var(--tinta);
+}
+h1, h2, h3, h4 { color: var(--tinta); letter-spacing: -0.02em; }
+a { color: var(--verde); }
+a:hover, a:focus-visible { color: var(--verde-escuro); }
+
+/* ============================================================
+   3. Brasão oficial (período eleitoral — Lei 9.504/1997, art. 73)
+   ============================================================ */
+.sp-brasao-lockup { display: inline-flex; align-items: center; gap: 0.6rem; }
+.sp-brasao { display: block; width: auto; flex-shrink: 0; }
+.sp-brasao--header { height: 52px; }
+.sp-brasao--rodape { height: 52px; }
+.sp-brasao--branco { filter: brightness(0) invert(1); } /* monocromático branco p/ fundo escuro */
+.sp-brasao-lockup__nome {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--sp-branco);
+    white-space: nowrap;
+}
+.sp-brasao-lockup__nome--escuro { color: var(--tinta); font-size: 0.72rem; }
+/* Alto contraste: sem caixa amarela sobre o brasão em hover/focus (a regra AC
+   `a:hover *` não exclui img e apagaria a silhueta branca invertida) */
+body.sp-alto-contraste a:hover img.sp-brasao,
+body.sp-alto-contraste a:focus img.sp-brasao { background-color: transparent !important; }
+
+/* ============================================================
+   4. Barra GovSP — integra a paleta do protótipo
+   ============================================================ */
+.sp-barra-govsp {
+    background: var(--rodape-verde);
+    border-bottom: 0;
+}
+.sp-barra-govsp__redes a:hover, .sp-barra-govsp__redes a:focus-visible { background: var(--verde); }
+.sp-a11y-btn:hover, .sp-a11y-btn:focus-visible { background: var(--verde); color: var(--sp-branco); }
+
+/* ============================================================
+   5. Aviso de versão — faixa discreta na paleta do tema
+   ============================================================ */
+.sp-aviso-versao {
+    background: var(--verde-suave);
+    border-bottom: 1px solid var(--verde-linha);
+    color: var(--tinta);
+}
+.sp-aviso-versao__texto a { color: var(--verde-escuro); }
+.sp-aviso-versao__fechar { color: var(--tinta); }
+.sp-aviso-versao__fechar:hover, .sp-aviso-versao__fechar:focus-visible {
+    background: var(--verde);
+    color: var(--sp-branco);
+}
+
+/* ============================================================
+   6. Header — faixa única fixa (protótipo .site-header)
+   ============================================================ */
+.sp-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--linha);
+    box-shadow: none;
+}
+.sp-header__inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 80px;
+    padding: 0 var(--container-padding);
+    flex-wrap: nowrap;
+}
+.sp-header__home { flex: 0 0 auto; min-width: 0; }
+.sp-header__home:hover .sp-brasao-lockup__nome--escuro,
+.sp-header__home:focus-visible .sp-brasao-lockup__nome--escuro { color: var(--verde); }
+
+/* Menu horizontal dentro do header */
+.sp-menu-principal {
+    background: transparent;
+    border-bottom: 0;
+    position: static;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+}
+.sp-menu-principal__lista {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1.6rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+.sp-menu-principal__lista a {
+    padding: 1.85rem 0;
+    color: var(--tinta);
+    font-weight: 700;
+    border-bottom: 0;
+    position: relative;
+    white-space: nowrap;
+    background: transparent;
+}
+.sp-menu-principal__lista a:hover, .sp-menu-principal__lista a:focus-visible {
+    background: transparent;
+    color: var(--verde);
+    border-bottom: 0;
+    text-decoration: none;
+}
+.sp-menu-principal__lista a[aria-current="page"] { color: var(--verde); border-bottom: 0; }
+.sp-menu-principal__lista a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--verde);
+}
+
+/* Busca compacta (protótipo .top-search) */
+.sp-header__busca {
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    background: var(--superficie);
+    overflow: hidden;
+    flex: 0 1 250px;
+    min-width: 170px;
+    height: 46px;
+    align-items: center;
+}
+.sp-header__busca input[type="search"] { font-size: 0.8rem; color: var(--texto-suave); }
+.sp-header__busca-btn {
+    background: transparent;
+    color: var(--verde);
+    padding: 0 0.8rem;
+}
+.sp-header__busca-btn:hover, .sp-header__busca-btn:focus-visible {
+    background: var(--verde-suave);
+    color: var(--verde-escuro);
+}
+
+/* Menu móvel — dropdown sob o header */
+@media (max-width: 991.98px) {
+    .sp-header__inner { grid-template-columns: auto auto 1fr; gap: 0.85rem; }
+    .sp-menu-principal { justify-content: flex-start; }
+    .sp-menu-principal__toggle { display: inline-flex; color: var(--tinta); }
+    .sp-menu-principal__lista {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0;
+        background: var(--superficie);
+        border-top: 1px solid var(--linha);
+        border-bottom: 1px solid var(--linha);
+        box-shadow: var(--shadow-md);
+    }
+    .sp-menu-principal[data-aberto="true"] .sp-menu-principal__lista { display: flex; }
+    .sp-menu-principal__lista li { width: 100%; border-bottom: 1px solid var(--linha); }
+    .sp-menu-principal__lista li:last-child { border-bottom: none; }
+    .sp-menu-principal__lista a {
+        width: 100%;
+        padding: 0.85rem 1.25rem;
+        border-left: 3px solid transparent;
+    }
+    .sp-menu-principal__lista a:hover,
+    .sp-menu-principal__lista a:focus-visible,
+    .sp-menu-principal__lista a[aria-current="page"] {
+        border-left-color: var(--verde);
+        background: var(--verde-suave);
+    }
+    .sp-menu-principal__lista a[aria-current="page"]::after { content: none; }
+    .sp-header__busca { grid-column: 3; justify-self: end; }
+}
+@media (max-width: 575.98px) {
+    .sp-brasao-lockup__nome--escuro { display: none; }
+    .sp-brasao--header { height: 40px; }
+    .sp-header__inner { min-height: 60px; }
+    .sp-menu-principal__lista a { padding: 0.85rem 1rem; }
+}
+
+/* ============================================================
+   7. Skip links — paleta do tema, foco amarelo preservado
+   ============================================================ */
+.sp-skip-link { background: var(--rodape-verde); }
+
+/* ============================================================
+   8. Breadcrumb (protótipo .breadcrumb)
+   ============================================================ */
+.breadcrumb { color: var(--verde); font-size: 0.75rem; font-weight: 700; }
+.breadcrumb a { color: var(--verde); }
+.breadcrumb a:hover { color: var(--verde-escuro); }
+.breadcrumb-sep { color: var(--texto-mudo); }
+
+/* ============================================================
+   9. Cabeçalhos de página (protótipo .page-hero)
+   ============================================================ */
+.sp-pagina-cabecalho {
+    border-bottom: 1px solid var(--linha);
+    padding-bottom: 1.25rem;
+}
+.sp-pagina-cabecalho h1 {
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+}
+.sp-pagina-cabecalho__lead { color: var(--texto-mudo); }
+.sp-pagina-cabecalho__meta { color: var(--texto-mudo); }
+
+.sp-pagina-legal header, .sp-pagina-legal__cabecalho { border-bottom: 1px solid var(--linha); }
+.sp-pagina-legal h1 { letter-spacing: -0.035em; }
+.sp-pagina-legal h2 {
+    border-left: 0;
+    padding-left: 0;
+    color: var(--tinta);
+}
+
+/* ============================================================
+   10. Botões (protótipo .btn / .small-btn)
+   ============================================================ */
+.btn, .pescp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 46px;
+    padding: 0 1.3rem;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-decoration: none;
+}
+.btn-primary, .pescp-btn--primario {
+    color: #FFFFFF;
+    background: var(--verde);
+    box-shadow: 0 8px 20px rgba(8, 122, 62, 0.15);
+}
+.btn-primary:hover, .btn-primary:focus-visible,
+.pescp-btn--primario:hover, .pescp-btn--primario:focus-visible {
+    background: var(--verde-escuro);
+    color: #FFFFFF;
+    text-decoration: none;
+}
+.btn-secondary, .pescp-btn--secundario {
+    color: var(--tinta);
+    background: #FFFFFF;
+    border-color: #D7DBD8;
+}
+.btn-secondary:hover, .btn-secondary:focus-visible,
+.pescp-btn--secundario:hover, .pescp-btn--secundario:focus-visible {
+    border-color: var(--verde);
+    color: var(--verde);
+    text-decoration: none;
+}
+.btn-sm { min-height: 36px; padding: 0 0.9rem; font-size: 0.8rem; }
+
+/* ============================================================
+   11. Cards de critério (protótipo .catalog-card) e badges (.tag)
+   ============================================================ */
+.sp-criterio-card {
+    border: 1px solid var(--linha);
+    border-radius: var(--radius-lg);
+    background: var(--superficie);
+    box-shadow: var(--shadow);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.sp-criterio-card:hover, .sp-criterio-card:focus-within {
+    transform: translateY(-2px);
+    border-color: #B9D7C5;
+    box-shadow: var(--shadow-md);
+}
+.sp-criterio-card__codigo { color: var(--verde); }
+.sp-criterio-card__titulo a:hover, .sp-criterio-card__titulo a:focus-visible { color: var(--verde); }
+.sp-criterio-card__providencia { color: var(--texto-mudo); }
+
+.sp-badge {
+    border-radius: 999px;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+}
+.sp-badge--objeto { background: var(--superficie-2); color: var(--texto-suave); border-color: var(--linha); }
+.sp-badge--fase { background: var(--verde-suave); color: var(--verde-escuro); border-color: var(--verde-linha); }
+.sp-badge--tipo { background: #FFFFFF; color: var(--texto-suave); border-color: #D7DBD8; }
+/* --alerta permanece âmbar: cor funcional de advertência, não de marca */
+
+.sp-tag { background: var(--verde-suave); color: var(--verde-escuro); border-radius: 999px; }
+
+/* ============================================================
+   12. Detalhe de critério
+   ============================================================ */
+.sp-criterio-detalhe__cabecalho { border-bottom: 1px solid var(--linha); }
+.sp-criterio-detalhe__codigo { color: var(--verde); }
+.sp-criterio-detalhe__titulo { letter-spacing: -0.035em; }
+.sp-criterio-detalhe section h2 {
+    border-left: 0;
+    padding-left: 0;
+    color: var(--tinta);
+}
+.sp-bloco-providencia {
+    background: var(--verde-suave);
+    border: 1px solid var(--verde-linha);
+    border-left: 4px solid var(--verde);
+    border-radius: var(--radius);
+}
+.sp-bloco-providencia__cabecalho h2 { color: var(--verde-escuro); border-left: 0; }
+.sp-relacionados h2 { border-left: 0; padding-left: 0; }
+/* .sp-precaucoes permanece âmbar (advertência funcional) */
+
+/* ============================================================
+   13. Objetos contratuais — árvore e documentos
+   ============================================================ */
+.sp-objetos-super {
+    border: 1px solid var(--linha);
+    border-top: 1px solid var(--linha);
+    border-radius: var(--radius-lg);
+    background: var(--superficie);
+    box-shadow: var(--shadow);
+}
+.sp-objetos-super__titulo a:hover, .sp-objetos-super__titulo a:focus-visible { color: var(--verde); }
+.sp-objetos-categorias a:hover, .sp-objetos-categorias a:focus-visible {
+    border-color: var(--verde);
+    color: var(--verde);
+}
+.sp-objetos-categorias__contagem, .sp-objetos-super__contagem {
+    background: var(--verde-suave);
+    color: var(--verde-escuro);
+}
+.sp-documentos-apoio h2 { border-left: 0; padding-left: 0; }
+.sp-documentos-apoio a { color: var(--verde); }
+.sp-documentos-apoio a:hover { color: var(--verde-escuro); }
+
+/* ============================================================
+   14. ODS
+   ============================================================ */
+.sp-ods-card {
+    border: 1px solid var(--linha);
+    border-radius: var(--radius);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.sp-ods-card:hover, .sp-ods-card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 15px rgba(0, 0, 0, 0.18);
+}
+.sp-ods-detalhe__descricao h2, .sp-ods-detalhe__metas h2 { border-left: 0; padding-left: 0; }
+
+/* ============================================================
+   15. Glossário
+   ============================================================ */
+.sp-glossario-alfabeto__letra:hover, .sp-glossario-alfabeto__letra:focus-visible {
+    background: var(--verde-suave);
+    color: var(--verde);
+    border-color: var(--verde);
+}
+.sp-glossario-alfabeto__letra--ativa,
+.sp-glossario-alfabeto__letra--ativa:hover {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: #FFFFFF;
+}
+.sp-glossario__contagem a { color: var(--verde); }
+.sp-glossario__lista dt { border-bottom: 2px solid var(--verde-linha); }
+
+/* ============================================================
+   16. Busca dedicada
+   ============================================================ */
+.sp-busca-form input[type="search"] {
+    border-radius: var(--radius);
+    border-color: var(--linha);
+}
+.sp-busca-form input[type="search"]:focus { border-color: var(--verde); }
+.sp-busca-resultado {
+    border: 1px solid var(--linha);
+    border-radius: var(--radius-lg);
+    background: var(--superficie);
+    box-shadow: var(--shadow);
+}
+.sp-busca-resultado h2 a:hover, .sp-busca-resultado h2 a:focus-visible { color: var(--verde); }
+
+/* ============================================================
+   17. Facetas — estados ativos na paleta do protótipo
+   ============================================================ */
+.sp-facetas {
+    border: 1px solid var(--linha);
+    border-radius: var(--radius-lg);
+    background: var(--superficie);
+    box-shadow: var(--shadow);
+}
+.sp-facetas__icone { color: var(--verde); }
+.sp-facetas__ativos { background: var(--verde-suave); border-color: var(--verde-linha); }
+.sp-facetas__ativos-titulo { color: var(--verde-escuro); }
+.sp-facetas__limpar { color: var(--verde); }
+.sp-facetas__limpar:hover, .sp-facetas__limpar:focus-visible { color: var(--verde-escuro); }
+.sp-facetas-chip { background: var(--verde); }
+.sp-facetas-chip:hover, .sp-facetas-chip:focus-visible { background: var(--verde-escuro); }
+.sp-facetas__mais > summary { color: var(--verde); }
+.sp-facetas__mais > summary:hover, .sp-facetas__mais > summary:focus-visible { border-color: var(--verde); }
+.sp-facetas__opcao:hover, .sp-facetas__opcao:focus-visible { color: var(--verde); }
+.sp-facetas__opcao--ativa { color: var(--verde-escuro); background: var(--verde-suave); }
+.sp-facetas__opcao--ativa .sp-facetas__caixa { background: var(--verde); border-color: var(--verde); }
+.sp-facetas__opcao--ativa .sp-facetas__opcao-contagem { background: var(--verde); }
+
+/* ============================================================
+   18. Paginação
+   ============================================================ */
+.sp-paginacao__link {
+    color: var(--verde);
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    font-weight: 700;
+}
+.sp-paginacao__link:hover, .sp-paginacao__link:focus-visible {
+    border-color: var(--verde);
+    color: var(--verde-escuro);
+    background: var(--verde-suave);
+}
+
+/* ============================================================
+   19. Rodapé (protótipo footer)
+   ============================================================ */
+.sp-rodape__faixa-links {
+    background: var(--rodape-verde);
+    border-top: 4px solid var(--verde);
+    padding-bottom: 0;
+}
+.sp-rodape__colunas { grid-template-columns: 1.25fr repeat(4, 1fr); }
+.sp-rodape__coluna--marca .sp-brasao-lockup { margin-bottom: 1.1rem; }
+.sp-rodape__plataforma { color: #D8E5DE; font-size: var(--fs-small); line-height: 1.55; margin: 0; }
+.sp-rodape__coluna h2 {
+    color: var(--sp-branco); /* o h2 global usa --tinta; aqui o fundo é escuro */
+    border-bottom: 0;
+    padding-bottom: 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+.sp-rodape__coluna a { color: #D8E5DE; font-size: 0.8rem; }
+.sp-rodape__coluna li { margin-bottom: 0.55rem; }
+.sp-rodape__copy-faixa {
+    margin-top: 1.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 1rem var(--container-padding);
+}
+.sp-rodape__copy { margin: 0; text-align: center; color: #CBD8D1; font-size: 0.75rem; }
+@media (max-width: 991.98px) {
+    .sp-rodape__colunas { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 575.98px) {
+    .sp-rodape__colunas { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   20. Banner de cookies (LGPD)
+   ============================================================ */
+.sp-banner-cookies {
+    background: var(--rodape-verde);
+    border-top: 4px solid var(--verde);
+}
+.sp-banner-cookies__texto a:hover, .sp-banner-cookies__texto a:focus-visible { color: #A7D8BC; }
+.sp-cookies-modal__fechar:hover, .sp-cookies-modal__fechar:focus-visible { color: var(--verde); }
+
+/* ============================================================
+   21. Home — componentes do protótipo (.pescp-)
+   ============================================================ */
+.pescp-hero { padding: 2.25rem 0 1rem; }
+.pescp-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 2rem;
+}
+.pescp-hero__eyebrow {
+    margin: 0 0 0.8rem;
+    color: var(--verde);
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.pescp-hero__titulo {
+    margin: 0;
+    font-size: clamp(2.5rem, 4.8vw, 3.7rem);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+}
+.pescp-hero__titulo span { color: var(--verde); }
+.pescp-hero__lead {
+    margin: 1.1rem 0 0;
+    max-width: 34rem;
+    color: var(--texto-suave);
+    font-size: 0.95rem;
+    line-height: 1.75;
+}
+.pescp-hero__acoes { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 1.35rem; }
+.pescp-hero__imagem { display: block; width: 100%; height: auto; }
+
+.pescp-busca { margin: 0.6rem 0 1rem; }
+.pescp-busca__form {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 3.75rem;
+    padding: 0.45rem 0.5rem 0.45rem 1.1rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--radius-lg);
+    background: var(--superficie);
+    box-shadow: var(--shadow);
+}
+.pescp-busca__form .sp-icon { color: var(--verde); flex-shrink: 0; }
+.pescp-busca__input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--tinta);
+    background: transparent;
+}
+.pescp-busca__input:focus { outline: none; }
+.pescp-busca__form:focus-within { outline: 3px solid var(--sp-foco); outline-offset: 2px; }
+
+.pescp-secao {
+    margin-top: 1rem;
+    padding: 1.35rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--radius-lg);
+    background: var(--superficie);
+    box-shadow: var(--shadow);
+}
+.pescp-secao__rotulo {
+    margin: 0 0 1rem;
+    color: var(--verde);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.pescp-secao__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.pescp-secao__head h2 { margin: 0; font-size: 1.15rem; }
+.pescp-secao__head > a { font-size: 0.8rem; font-weight: 700; }
+
+.pescp-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.9rem;
+}
+.pescp-quick-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 14rem;
+    padding: 1.35rem 1rem 1.1rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, #FFFFFF, #FCFDFC);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.pescp-quick-card:hover, .pescp-quick-card:focus-visible {
+    border-color: #BDDCC8;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    text-decoration: none;
+    color: inherit;
+}
+/* Ícones do protótipo: imagem pura, sem caixa (recortes ref-icon-*.jpg) */
+.pescp-quick-card { position: relative; }
+.pescp-quick-card__icone {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4rem;
+    margin-bottom: 0.6rem;
+}
+.pescp-quick-card__icone img { width: 100%; height: 100%; object-fit: contain; }
+.pescp-quick-card h3 { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.25; }
+.pescp-quick-card p { margin: 0.75rem 0 0.9rem; color: var(--texto-suave); font-size: 0.8rem; line-height: 1.65; }
+.pescp-quick-card__link { margin-top: auto; color: var(--verde); font-size: 0.8rem; font-weight: 700; }
+.pescp-quick-card__badge {
+    position: absolute;
+    top: -1px;
+    right: 12px;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0 0 9px 9px;
+    background: var(--verde);
+    color: #FFFFFF;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+.pescp-book-cover {
+    width: 92px;
+    height: 75px;
+    margin: 0 auto 0.6rem;
+    background: url('../img/prototipo/ref-book-cover.jpg') center/contain no-repeat;
+}
+
+/* Fita dos 17 ODS — formato do protótipo (.ods-card): cor oficial +
+   número + nome + pictograma sdg-N.png, rolagem horizontal no mobile */
+.pescp-ods-fita { display: flex; gap: 0.3rem; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: thin; }
+.pescp-ods-card {
+    flex: 1 0 3.6rem;
+    min-width: 3.6rem;
+    height: 6rem;
+    display: flex;
+    flex-direction: column;
+    padding: 0.35rem 0.3rem 0.2rem;
+    border-radius: 4px;
+    color: #FFFFFF;
+    text-decoration: none;
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.pescp-ods-card:hover, .pescp-ods-card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 15px rgba(0, 0, 0, 0.18);
+    color: #FFFFFF;
+    text-decoration: none;
+}
+.pescp-ods-card__numero { font-size: 0.75rem; font-weight: 800; line-height: 1; }
+.pescp-ods-card__nome {
+    min-height: 1.7rem;
+    margin-top: 2px;
+    font-size: 0.42rem;
+    font-weight: 800;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+.pescp-ods-card img { width: 100%; height: 2.9rem; margin-top: auto; object-fit: contain; }
+.pescp-ods-wheel {
+    flex: 1 0 3.6rem;
+    min-width: 3.6rem;
+    height: 6rem;
+    display: grid;
+    place-items: center;
+    border-radius: 4px;
+    background: #FFFFFF;
+    border: 1px solid var(--linha);
+    transition: transform 0.18s ease;
+}
+.pescp-ods-wheel:hover, .pescp-ods-wheel:focus-visible { transform: translateY(-3px); }
+.pescp-ods-wheel img { width: 3.1rem; height: 3.1rem; object-fit: contain; }
+@media (max-width: 900px) {
+    .pescp-ods-card, .pescp-ods-wheel { flex: 0 0 4.5rem; min-width: 4.5rem; height: 6.6rem; }
+    .pescp-ods-card__nome { font-size: 0.48rem; }
+}
+
+.pescp-content-title { margin: 1.5rem 0 0.75rem; font-size: 1.2rem; }
+.pescp-destaques {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+.pescp-destaque-card {
+    padding: 1.15rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--radius);
+    background: var(--superficie);
+    box-shadow: var(--shadow);
+}
+.pescp-destaque-card h3 { margin: 0; font-size: 0.95rem; }
+.pescp-lista-vazia { margin: 0.5rem 0 0; color: var(--texto-mudo); font-size: 0.8rem; }
+.pescp-download {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 8px;
+    color: var(--verde);
+}
+.pescp-download:hover, .pescp-download:focus-visible { background: var(--verde-suave); color: var(--verde-escuro); }
+.pescp-faq-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0;
+    border-top: 1px solid #EEF0EF;
+    font-size: 0.8rem;
+}
+.pescp-faq-item:first-of-type { border-top: 0; }
+.pescp-faq-q {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--verde-suave);
+    color: var(--verde);
+    font-weight: 700;
+}
+.pescp-lista-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid #EEF0EF;
+    font-size: 0.8rem;
+    color: inherit;
+    text-decoration: none;
+}
+.pescp-lista-item:first-of-type { border-top: 0; }
+.pescp-lista-item:hover, .pescp-lista-item:focus-visible { text-decoration: none; }
+.pescp-lista-item:hover strong, .pescp-lista-item:focus-visible strong { color: var(--verde); }
+.pescp-lista-item__icone {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: var(--verde-suave);
+    color: var(--verde);
+    font-weight: 700;
+}
+.pescp-lista-item__corpo { min-width: 0; flex: 1; }
+.pescp-lista-item__corpo strong { display: block; font-size: 0.8rem; color: var(--tinta); }
+.pescp-lista-item__corpo span { color: var(--texto-mudo); font-size: 0.75rem; }
+.pescp-lista-item__seta { color: var(--verde); font-weight: 700; }
+
+.pescp-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin: 1.1rem 0 0.5rem;
+    padding: 1.3rem 1.7rem;
+    border: 1px solid #CFE3D6;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(90deg, #F6FBF7, #FFFFFF);
+}
+.pescp-cta--icone { position: relative; padding-left: 7.5rem; }
+.pescp-cta--icone::before {
+    content: "";
+    position: absolute;
+    left: 2rem;
+    width: 4.25rem;
+    height: 3.6rem;
+    background: url('../img/prototipo/ref-cta-icon.jpg') center/contain no-repeat;
+}
+.pescp-cta h2 { margin: 0 0 0.25rem; color: var(--verde); font-size: 1.2rem; }
+.pescp-cta p { margin: 0; color: var(--texto-suave); font-size: 0.8rem; }
+
+@media (max-width: 900px) {
+    .pescp-hero__grid { grid-template-columns: 1fr; }
+    .pescp-hero__imagem { max-height: 300px; object-fit: contain; }
+    .pescp-destaques { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+    .pescp-cta--icone { padding-left: 1.3rem; }
+    .pescp-cta--icone::before { display: none; }
+}
