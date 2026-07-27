@@ -1,19 +1,17 @@
 {% comment %}
 Barra superior do Governo de SP — Decreto Estadual 69.056/2024.
-Réplica funcional de saopaulo.sp.gov.br. Logo, redes sociais e controles
-de acessibilidade (A+, A-, alto contraste).
+Réplica funcional de saopaulo.sp.gov.br. Brasão oficial no lugar da
+logomarca (período eleitoral — Lei 9.504/1997, art. 73), redes sociais
+e controles de acessibilidade (A+, A-, alto contraste).
 {% endcomment %}
 {% load static %}
 <div class="sp-barra-govsp" role="region" aria-label="Barra do Governo de São Paulo">
   <div class="sp-barra-govsp__inner">
-    <a class="sp-barra-govsp__logo"
+    <a class="sp-barra-govsp__logo sp-brasao-lockup"
        href="https://www.saopaulo.sp.gov.br/"
        target="_blank" rel="noopener noreferrer"
        aria-label="Portal do Governo do Estado de São Paulo">
-      <img src="{% static 'img/logos/governo-sp/logo-governo-sp-branco.png' %}"
-           alt="Governo do Estado de São Paulo"
-           width="206" height="38"
-           loading="eager" decoding="async" fetchpriority="high">
+      <span class="sp-brasao-lockup__nome"><span>Governo do Estado</span><span>de São Paulo</span></span>
     </a>
 
     <ul class="sp-barra-govsp__redes" aria-label="Redes sociais oficiais do Governo de SP">

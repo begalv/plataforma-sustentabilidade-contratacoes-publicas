@@ -1,7 +1,10 @@
 {% comment %}
-Header institucional do Portal PESCP — Manual GESP v1.6.
-Faixa única branca, logo Governo SP + LILP, divisor, brand secretaria
-+ título PESCP, busca rápida. Borda inferior vermelha 4px.
+Header do Portal PESCP — faixa única fixa, padrão do protótipo de UI/UX:
+brasão oficial + nome por extenso (período eleitoral — Lei 9.504/1997,
+art. 73), menu horizontal central e busca compacta.
+Ganchos intocáveis (main.js + skip links): #sp-menu, .sp-menu-principal,
+.sp-menu-principal__toggle, #sp-menu-lista, #sp-busca, #sp-busca-input,
+atributo data-aberto e aria-current="page".
 {% endcomment %}
 {% load static %}
 <header class="sp-header" role="banner">
@@ -9,24 +12,37 @@ Faixa única branca, logo Governo SP + LILP, divisor, brand secretaria
     <a class="sp-header__home"
        href="{% url 'criterios:home' %}"
        aria-label="Página inicial — Plataforma Estadual de Sustentabilidade em Contratações Públicas">
-      <span class="sp-header__logos">
-        <img src="{% static 'img/logos/sggd/logo-gov.png' %}"
-             alt="Governo do Estado de São Paulo"
-             width="206" height="29"
-             class="sp-header__logo sp-header__logo--gov"
+      <span class="sp-header__logos sp-brasao-lockup">
+        <img src="{% static 'img/logos/brasao/brasao-estado-sp.svg' %}"
+             alt="Brasão do Estado de São Paulo"
+             width="45" height="52"
+             class="sp-brasao sp-brasao--header"
              loading="eager" decoding="async" fetchpriority="high">
-        <img src="{% static 'img/logos/lilp/lilp.png' %}"
-             alt="Laboratório de Inovação em Logística Pública (LILP)"
-             width="74" height="64"
-             class="sp-header__logo sp-header__logo--lilp"
-             loading="eager" decoding="async">
-      </span>
-      <span class="sp-header__divider" aria-hidden="true"></span>
-      <span class="sp-header__brand">
-        <span class="sp-header__brand-secretariat">Secretaria de Gestão e Governo Digital</span>
-        <strong class="sp-header__brand-portal">Plataforma Estadual de Sustentabilidade em Contratações Públicas</strong>
+        <span class="sp-brasao-lockup__nome sp-brasao-lockup__nome--escuro"><span>Governo do Estado</span><span>de São Paulo</span></span>
       </span>
     </a>
+
+    <nav id="sp-menu" class="sp-menu-principal" role="navigation" aria-label="Menu principal">
+      <button type="button"
+              class="sp-menu-principal__toggle"
+              aria-expanded="false"
+              aria-controls="sp-menu-lista"
+              aria-label="Abrir menu de navegação">
+        <svg class="sp-icon" aria-hidden="true" focusable="false"><use href="#icon-menu"/></svg>
+        <span class="sp-menu-principal__toggle-label">Menu</span>
+      </button>
+
+      <ul id="sp-menu-lista" class="sp-menu-principal__lista">
+        <li><a href="{% url 'criterios:home' %}"        {% if current_url_name == 'criterios:home' %}aria-current="page"{% endif %}>Início</a></li>
+        <li><a href="{% url 'criterios:list' %}"        {% if current_url_name == 'criterios:list' or current_url_name == 'criterios:criterio_detail' %}aria-current="page"{% endif %}>Critérios</a></li>
+        <li><a href="{% url 'criterios:objeto_list' %}" {% if current_url_name == 'criterios:objeto_list' or current_url_name == 'criterios:objeto_detail' %}aria-current="page"{% endif %}>Objetos</a></li>
+        <li><a href="{% url 'criterios:ods_list' %}"    {% if current_url_name == 'criterios:ods_list' or current_url_name == 'criterios:ods_detail' %}aria-current="page"{% endif %}>ODS</a></li>
+        <li><a href="{% url 'criterios:glossario' %}"   {% if current_url_name == 'criterios:glossario' %}aria-current="page"{% endif %}>Glossário</a></li>
+        <li><a href="{% url 'conteudo:sobre' %}"        {% if current_url_name == 'conteudo:sobre' %}aria-current="page"{% endif %}>Sobre</a></li>
+        <li><a href="{% url 'conteudo:metodologia' %}"  {% if current_url_name == 'conteudo:metodologia' %}aria-current="page"{% endif %}>Metodologia</a></li>
+        <li><a href="{% url 'conteudo:contato' %}"      {% if current_url_name == 'conteudo:contato' %}aria-current="page"{% endif %}>Contato</a></li>
+      </ul>
+    </nav>
 
     <form id="sp-busca" class="sp-header__busca" action="{% url 'criterios:buscar' %}"
           method="get" role="search" aria-label="Busca rápida em critérios">
@@ -34,7 +50,7 @@ Faixa única branca, logo Governo SP + LILP, divisor, brand secretaria
       <input type="search"
              id="sp-busca-input"
              name="q"
-             placeholder="Buscar critérios&hellip;"
+             placeholder="Buscar na plataforma..."
              aria-label="Termos da busca"
              value="{{ request.GET.q|default:'' }}">
       <button type="submit" class="sp-header__busca-btn" aria-label="Buscar">
